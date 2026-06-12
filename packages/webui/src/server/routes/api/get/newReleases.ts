@@ -15,10 +15,19 @@ const handler: ApiHandler["handler"] = async (req, res) => {
 		e.section_id.includes("module_id=83718b7b-5503-4062-b8b9-3530e2e2cefa")
 	);
 
-	const channels = music_section.items.map((e: any) => e.target);
+	const channels: string[] = music_section
+		? music_section.items.map((e: any) => e.target)
+		: [];
 
-	const newReleasesByChannel = <any[][]>(
-		await Promise.all(channels.map((c: string) => channelNewReleases(dz, c)))
+	const newReleasesByChannel = <any[][]>await Promise.all(
+		channels.map((c: string) =>
+			// A channel can be empty ("Page ... without content" -> GWAPIError) or
+			// otherwise unavailable; skip it instead of failing the whole feed.
+			channelNewReleases(dz, c).catch((err: Error) => {
+				console.warn(`[newReleases] Skipping channel ${c}: ${err.message}`);
+				return [];
+			})
+		)
 	);
 
 	const seen = new Set();
