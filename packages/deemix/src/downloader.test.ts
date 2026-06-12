@@ -60,3 +60,43 @@ describe("Downloader.afterDownloadCollection", () => {
 		expect(readFileSync(playlistFile, "utf8").trim()).toBe("Artist - Song.mp3");
 	});
 });
+
+describe("Downloader.start", () => {
+	it("does not crash when a collection has no tracks", async () => {
+		const downloadLocation = mkdtempSync(join(tmpdir(), "deemix-test-"));
+
+		// `collection` intentionally omitted -> downloadObject.collection is
+		// undefined, reproducing the "reading 'tracks'" crash (issues #18/#173).
+		const downloadObject = new Collection({
+			type: "playlist",
+			id: "123",
+			bitrate: 1,
+			title: "Empty Playlist",
+			artist: "Spotify",
+			cover: "",
+			size: 0,
+			explicit: false,
+		});
+
+		const settings = {
+			downloadLocation,
+			queueConcurrency: 1,
+			createM3U8File: false,
+			illegalCharacterReplacer: "_",
+			logErrors: false,
+			logSearched: false,
+			saveArtwork: false,
+			saveArtworkArtist: false,
+			tags: {
+				savePlaylistAsCompilation: false,
+			},
+			executeCommand: "",
+		} as any;
+
+		const downloader = new Downloader({} as any, downloadObject, settings, {
+			send: vi.fn(),
+		} as any);
+
+		await expect(downloader.start()).resolves.toBeUndefined();
+	});
+});

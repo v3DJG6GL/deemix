@@ -122,7 +122,10 @@ export class Downloader {
 				this.settings.queueConcurrency
 			);
 
-			if (this.downloadObject.collection.tracks.length) {
+			// Guard against a malformed/empty collection: previously a missing
+			// `collection` threw "Cannot read properties of undefined (reading
+			// 'tracks')", which crashed the whole download queue.
+			if (this.downloadObject.collection?.tracks?.length) {
 				this.downloadObject.collection.tracks.forEach((track, pos) => {
 					q.push({ track, pos }, () => {});
 				});
