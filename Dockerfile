@@ -12,7 +12,9 @@ RUN corepack enable
 
 WORKDIR /app
 
-COPY pnpm-lock.yaml .
+# Copy package.json so Corepack reads the pinned "packageManager" (pnpm@10.14.0)
+# instead of downloading the latest pnpm, which breaks `pnpm install -g`.
+COPY package.json pnpm-lock.yaml ./
 
 FROM base AS builder
 
