@@ -82,8 +82,10 @@ export class IndividualAccountChangedNotAllowedException extends APIError {
 }
 export class GWAPIError extends DeezerError {
 	constructor(message: string) {
-		super(message);
+		// Keep the real error detail passed by the caller (e.g. the GW API error
+		// payload). Previously this was always overwritten with a fixed string,
+		// which made every GW failure indistinguishable and hard to diagnose.
+		super(message || "Track unavailable on Deezer");
 		this.name = "GWAPIError";
-		this.message = "Track unavailable on Deezer";
 	}
 }
