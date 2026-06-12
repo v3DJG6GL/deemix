@@ -1,4 +1,5 @@
 import type { Application } from "express";
+import { wrapAsync } from "../../helpers/asyncHandler.js";
 import type { ApiHandler } from "../../types.js";
 import getEndpoints from "./get/index.js";
 import deleteEndpoints from "./delete/index.js";
@@ -34,7 +35,7 @@ const methods: Method[] = [
 export function registerApis(app: Application) {
 	methods.forEach(({ method, endpoints }) => {
 		endpoints.forEach((endpoint) => {
-			app[method](prependApiPath(endpoint.path), endpoint.handler);
+			app[method](prependApiPath(endpoint.path), wrapAsync(endpoint.handler));
 		});
 	});
 }

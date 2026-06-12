@@ -21,6 +21,12 @@ const logFormat = printf((error) => {
 });
 
 export const logger = createLogger({
+	// Winston registers the global unhandledRejection/uncaughtException handlers
+	// via handleExceptions/handleRejections below. Without this, exitOnError
+	// defaults to true and Winston kills the process after logging an unhandled
+	// rejection (e.g. a Deezer GW error from a route), causing a crash/restart
+	// loop. Logging and staying alive is the desired behaviour for the server.
+	exitOnError: false,
 	format: combine(errors({ stack: true }), timestamp(), logFormat),
 	transports: [
 		new transports.File({

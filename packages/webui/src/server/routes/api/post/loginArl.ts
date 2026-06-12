@@ -80,7 +80,11 @@ const handler: RequestHandler<any, any, RawLoginArlBody, any> = async (
 		response !== LoginStatus.NOT_AVAILABLE &&
 		response !== LoginStatus.FAILED
 	) {
-		deemix.startQueue(dz);
+		// Fire-and-forget: this promise outlives the request, so a rejection here
+		// would escape the route wrapper and surface as an unhandledRejection.
+		deemix.startQueue(dz).catch((err) => {
+			logger.error(`startQueue failed: ${err?.stack ?? err}`);
+		});
 		if (isSingleUser)
 			saveLoginCredentials({
 				accessToken: null,

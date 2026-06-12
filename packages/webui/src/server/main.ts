@@ -13,6 +13,7 @@ import ViteExpress from "vite-express";
 import { WebSocket, WebSocketServer } from "ws";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
+import { errorHandler } from "./helpers/errorHandler.js";
 import { normalizePort } from "./helpers/port.js";
 import { getErrorCb, getListeningCb } from "./helpers/server-callbacks.js";
 import { registerApis } from "./routes/api/register.js";
@@ -104,6 +105,9 @@ if (process.env.NODE_ENV === "production") {
 } else {
 	ViteExpress.bind(app, server);
 }
+
+/* === Error handler (must be registered after all routes) === */
+app.use(errorHandler);
 
 /* === Server callbacks === */
 server.on("error", getErrorCb(serverPort));

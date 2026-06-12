@@ -339,7 +339,16 @@ export class DeemixApp {
 			);
 
 			this.listener.send("startDownload", currentUUID);
-			await this.currentJob.start();
+			try {
+				await this.currentJob.start();
+			} catch (err: any) {
+				// A failed download must not reject startQueue (it runs detached) nor
+				// leave currentJob set, which would permanently stall the queue.
+				logger.error(
+					`Download failed for ${currentUUID}: ${err?.stack ?? err}`
+				);
+				this.queue[currentUUID].status = "failed";
+			}
 
 			if (!downloadObject.isCanceled) {
 				// Set status
